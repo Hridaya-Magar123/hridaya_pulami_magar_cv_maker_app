@@ -3,11 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import DashboardLayout from "../components/DashboardLayout.jsx";
 import { getCVs, deleteCV, createCV } from '../api';
 import { Plus, Edit, Trash2, FileText, Loader2 } from 'lucide-react';
+import { useDialog } from '../context/DialogContext';
 
 export default function UserDashboard() {
   const [cvs, setCvs] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const { showConfirm } = useDialog();
 
   useEffect(() => {
     fetchCVs();
@@ -26,7 +28,7 @@ export default function UserDashboard() {
 
   const handleDelete = async (e, id) => {
     e.stopPropagation();
-    if (window.confirm("Are you sure you want to delete this CV?")) {
+    if (await showConfirm("Are you sure you want to delete this CV?")) {
       try {
         await deleteCV(id);
         setCvs(cvs.filter(cv => cv._id !== id));
@@ -41,7 +43,7 @@ export default function UserDashboard() {
     navigate('/editor/new');
   };
 
-  const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const storedUser = JSON.parse(sessionStorage.getItem("user") || "{}");
 
   if (loading) {
     return (
@@ -80,7 +82,7 @@ export default function UserDashboard() {
 
         <header className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gray-800">My Resumes</h1>
+            <h1 className="text-3xl font-bold text-gray-800">My CVs</h1>
             <p className="text-gray-500 mt-1">Manage and create your professional CVs</p>
           </div>
           <button

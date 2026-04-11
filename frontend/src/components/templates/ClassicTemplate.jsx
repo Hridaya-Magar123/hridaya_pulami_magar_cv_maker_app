@@ -26,7 +26,12 @@ const ClassicTemplate = ({ data, themeColor }) => {
 
             {/* Sections */}
             {sections.filter(s => s.isVisible).map(section => (
-                <div key={section.id} className="mb-8">
+                <div key={section.id} className="mb-8" style={{
+                    marginTop: `${section.spacing?.marginTop || 0}px`,
+                    marginBottom: `${(section.spacing?.marginBottom || 0) + 32}px`,
+                    paddingLeft: `${section.spacing?.paddingLeft || 0}px`,
+                    paddingRight: `${section.spacing?.paddingRight || 0}px`,
+                }}>
                     <h3 className="text-xl font-bold uppercase mb-4 flex items-center">
                         <span className="w-full border-t border-gray-300 mr-4"></span>
                         <span style={{ color: themeColor, whiteSpace: 'nowrap' }}>{section.title}</span>

@@ -28,7 +28,12 @@ const VibrantTemplate = ({ data, themeColor }) => {
                     )}
 
                     {sections.filter(s => s.id !== 'skills' && s.isVisible).map(section => (
-                        <div key={section.id}>
+                        <div key={section.id} style={{
+                            marginTop: `${section.spacing?.marginTop || 0}px`,
+                            marginBottom: `${(section.spacing?.marginBottom || 0)}px`,
+                            paddingLeft: `${section.spacing?.paddingLeft || 0}px`,
+                            paddingRight: `${section.spacing?.paddingRight || 0}px`,
+                        }}>
                             <h3 className="text-xl font-bold uppercase mb-4" style={{ color: themeColor }}>{section.title}</h3>
                             <div className="space-y-6">
                                 {section.items.map(item => (
@@ -49,7 +54,12 @@ const VibrantTemplate = ({ data, themeColor }) => {
                 {/* Right Column */}
                 <div className="w-1/3 space-y-8">
                     {sections.filter(s => s.id === 'skills' && s.isVisible).map(section => (
-                        <div key={section.id} className="bg-gray-50 p-6 rounded-xl">
+                        <div key={section.id} className="bg-gray-50 p-6 rounded-xl" style={{
+                            marginTop: `${section.spacing?.marginTop || 0}px`,
+                            marginBottom: `${(section.spacing?.marginBottom || 0)}px`,
+                            paddingLeft: `${(section.spacing?.paddingLeft || 0) + 24}px`,
+                            paddingRight: `${(section.spacing?.paddingRight || 0) + 24}px`,
+                        }}>
                             <h3 className="text-xl font-bold uppercase mb-4 border-b-2 pb-2" style={{ borderColor: themeColor, color: themeColor }}>{section.title}</h3>
                             <div className="flex flex-wrap gap-2">
                                 {section.items.map(item => (

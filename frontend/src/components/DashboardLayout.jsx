@@ -1,23 +1,34 @@
-import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
 
 export default function DashboardLayout({ role = "user", children }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [showProfile, setShowProfile] = useState(false);
   const [activeSection, setActiveSection] = useState("Home");
 
-  const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  useEffect(() => {
+    if (location.pathname === "/cv-score") setActiveSection("CV AI Score");
+    else if (location.pathname === "/dashboard" || location.pathname === "/admindashboard") setActiveSection("Home");
+  }, [location.pathname]);
+
+  const storedUser = JSON.parse(sessionStorage.getItem("user") || "{}");
 
   const sections = ["Home"];
+  if (role === "user") {
+    sections.push("CV AI Score");
+  }
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
+    sessionStorage.removeItem("user");
     navigate("/");
   };
 
   const handleNavClick = (s) => {
     setActiveSection(s);
     setShowProfile(false);
+    if (s === "Home") navigate(role === "admin" ? "/admindashboard" : "/dashboard");
+    if (s === "CV AI Score") navigate("/cv-score");
   };
 
   return (
@@ -80,27 +91,7 @@ export default function DashboardLayout({ role = "user", children }) {
         </aside>
 
         <main className="flex-1 pl-6 overflow-auto">
-          {activeSection === "Home" && children}
-
-          {activeSection === "Manage Users" && role === "admin" && (
-            <div className="space-y-4">
-              <h3 className="text-2xl font-bold text-blue-700">Manage Users</h3>
-              <div className="bg-gray-100 rounded p-4">
-                <p className="text-gray-700">
-                  User Management: list users, edit roles, deactivate accounts.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {activeSection === "Analytics" && role === "admin" && (
-            <div className="space-y-4">
-              <h3 className="text-2xl font-bold text-blue-700">Analytics</h3>
-              <div className="bg-gray-100 rounded p-4">
-                <p className="text-gray-700">Analytics charts and metrics.</p>
-              </div>
-            </div>
-          )}
+          {children}
         </main>
       </div>
     </div>

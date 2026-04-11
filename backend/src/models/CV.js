@@ -3,8 +3,8 @@ const mongoose = require("mongoose");
 const cvSchema = new mongoose.Schema({
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     title: { type: String, default: "My CV" },
-    templateId: { type: String, default: "modern" }, // modern, classic, etc.
-    themeColor: { type: String, default: "#2563eb" }, // Default blue-600
+    templateId: { type: String, default: "modern" },
+    themeColor: { type: String, default: "#2563eb" },
     personalInfo: {
         fullName: { type: String, default: "" },
         email: { type: String, default: "" },
@@ -16,16 +16,33 @@ const cvSchema = new mongoose.Schema({
     sections: [
         {
             id: { type: String },
-            type: { type: String }, // education, experience, skills, custom
+            type: { type: String },
             title: { type: String },
             isVisible: { type: Boolean, default: true },
+            spacing: {
+                marginTop: { type: Number, default: 0 },
+                marginBottom: { type: Number, default: 0 },
+                paddingLeft: { type: Number, default: 0 },
+                paddingRight: { type: Number, default: 0 },
+            },
             items: [
                 {
                     id: { type: String },
-                    title: { type: String }, // e.g., Company or School
-                    subtitle: { type: String }, // e.g., Degree or Role
+                    title: { type: String },
+                    subtitle: { type: String },
                     date: { type: String },
+                    startDate: { type: String },
+                    endDate: { type: String },
+                    currentlyEmployed: { type: Boolean, default: false },
+                    currentlyStudying: { type: Boolean, default: false },
+                    location: { type: String },
+                    company: { type: String },
                     description: { type: String },
+                    url: { type: String },
+                    level: { type: String },
+                    email: { type: String },
+                    phone: { type: String },
+                    socialLink: { type: String },
                 },
             ],
         },

@@ -21,8 +21,8 @@ export default function Login() {
       setMessage(data.message || data.error);
 
       if (res.ok) {
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("user", JSON.stringify(data.user)); // Optional, for convenience
+        sessionStorage.setItem("token", data.token);
+        sessionStorage.setItem("user", JSON.stringify(data.user)); // Optional, for convenience
 
         if (data.role === 'admin' || (data.user && data.user.role === 'admin')) {
           navigate("/admindashboard");

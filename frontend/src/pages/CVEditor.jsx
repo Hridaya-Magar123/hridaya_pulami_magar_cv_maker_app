@@ -2,10 +2,11 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { useReactToPrint } from 'react-to-print';
-import { Save, Download, ArrowLeft, Loader2 } from 'lucide-react';
-import { createCV, getCV, updateCV } from '../api';
+import { Save, Download, ArrowLeft, Loader2, Cpu } from 'lucide-react';
+import { createCV, getCV, updateCV, scoreCV } from '../api';
 import EditorPanel from '../components/cv-editor/EditorPanel';
 import LivePreview from '../components/cv-editor/LivePreview';
+import { useDialog } from '../context/DialogContext';
 
 const DEFAULT_CV = {
     title: 'My Untitled CV',
@@ -21,33 +22,68 @@ const DEFAULT_CV = {
     },
     sections: [
         {
-            id: 'education',
-            type: 'education',
-            title: 'Education',
+            id: 'social-links',
+            type: 'social',
+            title: 'Social Links',
             isVisible: true,
-            items: [
-                { id: '1', title: 'University of Tech', subtitle: 'BSc Computer Science', date: '2016 - 2020', description: 'Graduated with Honors.' }
-            ]
+            spacing: { marginTop: 0, marginBottom: 0, paddingLeft: 0, paddingRight: 0 },
+            items: []
         },
         {
             id: 'experience',
             type: 'experience',
-            title: 'Experience',
+            title: 'Work Experiences',
             isVisible: true,
-            items: [
-                { id: '2', title: 'Tech Corp', subtitle: 'Senior Developer', date: '2020 - Present', description: 'Leading the frontend team.' }
-            ]
+            spacing: { marginTop: 0, marginBottom: 0, paddingLeft: 0, paddingRight: 0 },
+            items: []
+        },
+        {
+            id: 'education',
+            type: 'education',
+            title: 'Education',
+            isVisible: true,
+            spacing: { marginTop: 0, marginBottom: 0, paddingLeft: 0, paddingRight: 0 },
+            items: []
+        },
+        {
+            id: 'projects',
+            type: 'projects',
+            title: 'Projects',
+            isVisible: true,
+            spacing: { marginTop: 0, marginBottom: 0, paddingLeft: 0, paddingRight: 0 },
+            items: []
         },
         {
             id: 'skills',
             type: 'skills',
             title: 'Skills',
             isVisible: true,
-            items: [
-                { id: '3', title: 'React' },
-                { id: '4', title: 'Node.js' },
-                { id: '5', title: 'Tailwind CSS' }
-            ]
+            spacing: { marginTop: 0, marginBottom: 0, paddingLeft: 0, paddingRight: 0 },
+            items: []
+        },
+        {
+            id: 'certifications',
+            type: 'certifications',
+            title: 'Certifications',
+            isVisible: true,
+            spacing: { marginTop: 0, marginBottom: 0, paddingLeft: 0, paddingRight: 0 },
+            items: []
+        },
+        {
+            id: 'languages',
+            type: 'languages',
+            title: 'Languages',
+            isVisible: true,
+            spacing: { marginTop: 0, marginBottom: 0, paddingLeft: 0, paddingRight: 0 },
+            items: []
+        },
+        {
+            id: 'references',
+            type: 'references',
+            title: 'References',
+            isVisible: true,
+            spacing: { marginTop: 0, marginBottom: 0, paddingLeft: 0, paddingRight: 0 },
+            items: []
         }
     ]
 };
@@ -57,9 +93,11 @@ export default function CVEditor() {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [scoringCV, setScoringCV] = useState(false);
     const componentRef = useRef();
+    const { showAlert, showConfirm } = useDialog();
 
-    const { register, control, handleSubmit, reset, watch, setValue } = useForm({
+    const { register, control, handleSubmit, reset, watch, setValue, formState: { isDirty } } = useForm({
         defaultValues: DEFAULT_CV
     });
 
@@ -81,30 +119,146 @@ export default function CVEditor() {
             reset({ ...DEFAULT_CV, ...data });
         } catch (error) {
             console.error("Failed to fetch CV", error);
-            alert("Could not load CV. Redirecting to dashboard.");
+            await showAlert("Could not load CV. Redirecting to dashboard.", "Error");
             navigate('/dashboard');
         } finally {
             setLoading(false);
         }
     };
 
-    const calculateScore = (data) => {
-        let score = 0;
-        if (data.personalInfo.fullName) score += 10;
-        if (data.personalInfo.email) score += 10;
-        if (data.personalInfo.summary?.length > 50) score += 10;
-        if (data.sections.length >= 3) score += 20;
-        data.sections.forEach(s => {
-            if (s.items.length > 0) score += 10;
-        });
-        return Math.min(score, 100);
+    const [scoreResult, setScoreResult] = useState(null);
+    const [showScoreModal, setShowScoreModal] = useState(false);
+
+    const handleAIScore = async () => {
+        setScoringCV(true);
+        try {
+            const { data } = await scoreCV({ cvData: currentData });
+            if (data && typeof data.score === 'number') {
+                setValue('score', data.score, { shouldDirty: true });
+                setScoreResult(data);
+                setShowScoreModal(true);
+            }
+        } catch (error) {
+            console.error("Failed to get AI score", error);
+            showAlert("Failed to get AI score. Please try again.", "Error");
+        } finally {
+            setScoringCV(false);
+        }
+    };
+
+    const ScoreModal = () => {
+        if (!showScoreModal || !scoreResult) return null;
+        const { score, categories, strengths, improvements, feedback } = scoreResult;
+        const tier = score >= 85 ? { label: "Excellent", color: "text-green-500", bg: "bg-green-50", ring: "stroke-green-500" }
+            : score >= 70 ? { label: "Good", color: "text-blue-500", bg: "bg-blue-50", ring: "stroke-blue-500" }
+            : score >= 50 ? { label: "Needs Work", color: "text-yellow-500", bg: "bg-yellow-50", ring: "stroke-yellow-500" }
+            : { label: "Poor", color: "text-red-500", bg: "bg-red-50", ring: "stroke-red-500" };
+
+        const circumference = 2 * Math.PI * 54;
+        const dashOffset = circumference - (score / 100) * circumference;
+
+        return (
+            <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setShowScoreModal(false)}>
+                <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+                    {/* Header */}
+                    <div className={`${tier.bg} px-8 pt-8 pb-6 rounded-t-2xl border-b`}>
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h2 className="text-2xl font-bold text-gray-800">AI CV Evaluation</h2>
+                                <p className={`text-sm font-semibold mt-1 ${tier.color}`}>{tier.label}</p>
+                            </div>
+                            {/* Score Ring */}
+                            <div className="relative w-28 h-28">
+                                <svg className="w-28 h-28 -rotate-90" viewBox="0 0 120 120">
+                                    <circle cx="60" cy="60" r="54" fill="none" stroke="#e5e7eb" strokeWidth="8" />
+                                    <circle cx="60" cy="60" r="54" fill="none" className={tier.ring} strokeWidth="8"
+                                        strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={dashOffset}
+                                        style={{ transition: "stroke-dashoffset 1s ease-out" }} />
+                                </svg>
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                    <span className={`text-3xl font-black ${tier.color}`}>{score}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="px-8 py-6 space-y-6">
+                        {/* Category Breakdown */}
+                        {categories && categories.length > 0 && (
+                            <div>
+                                <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4">Score Breakdown</h3>
+                                <div className="space-y-3">
+                                    {categories.map((cat, i) => (
+                                        <div key={i}>
+                                            <div className="flex justify-between text-sm mb-1">
+                                                <span className="font-medium text-gray-700">{cat.name}</span>
+                                                <span className="font-bold text-gray-600">{cat.score}/100</span>
+                                            </div>
+                                            <div className="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
+                                                <div
+                                                    className={`h-2.5 rounded-full transition-all duration-700 ${cat.score >= 80 ? "bg-green-500" : cat.score >= 60 ? "bg-blue-500" : cat.score >= 40 ? "bg-yellow-500" : "bg-red-500"}`}
+                                                    style={{ width: `${cat.score}%` }}
+                                                />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Strengths & Improvements */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {strengths && strengths.length > 0 && (
+                                <div className="bg-green-50 border border-green-100 rounded-xl p-4">
+                                    <h4 className="font-bold text-green-800 text-sm mb-2">✓ Strengths</h4>
+                                    <ul className="space-y-1.5">
+                                        {strengths.map((s, i) => (
+                                            <li key={i} className="text-sm text-green-700 flex items-start">
+                                                <span className="mr-2 mt-0.5 text-green-500">•</span>{s}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+                            {improvements && improvements.length > 0 && (
+                                <div className="bg-amber-50 border border-amber-100 rounded-xl p-4">
+                                    <h4 className="font-bold text-amber-800 text-sm mb-2">⚡ Improvements</h4>
+                                    <ul className="space-y-1.5">
+                                        {improvements.map((s, i) => (
+                                            <li key={i} className="text-sm text-amber-700 flex items-start">
+                                                <span className="mr-2 mt-0.5 text-amber-500">•</span>{s}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Feedback */}
+                        {feedback && (
+                            <div className="bg-gray-50 border rounded-xl p-4">
+                                <h4 className="font-bold text-gray-700 text-sm mb-2">💬 Summary</h4>
+                                <p className="text-sm text-gray-600 leading-relaxed">{feedback}</p>
+                            </div>
+                        )}
+
+                        {/* Close Button */}
+                        <button
+                            onClick={() => setShowScoreModal(false)}
+                            className="w-full py-3 bg-gray-800 text-white rounded-xl font-semibold hover:bg-gray-900 transition"
+                        >
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
     };
 
     const onSubmit = async (data) => {
         setSaving(true);
         try {
-            const score = calculateScore(data);
-            const payload = { ...data, score };
+            const payload = { ...data };
 
             let savedCV;
             if (id && id !== 'new') {
@@ -115,12 +269,12 @@ export default function CVEditor() {
                 savedCV = res.data;
                 navigate(`/editor/${savedCV._id}`, { replace: true });
             }
-            // Update form with saved data (useful for backend fields like _id if needed)
-            reset(payload);
-            alert('CV Saved Successfully!');
+            // Update form with saved data to reset isDirty state
+            reset(savedCV);
+            showAlert('CV Saved Successfully!', 'Success');
         } catch (error) {
             console.error("Failed to save", error);
-            alert("Failed to save CV.");
+            showAlert("Failed to save CV.", "Error");
         } finally {
             setSaving(false);
         }
@@ -131,15 +285,37 @@ export default function CVEditor() {
         documentTitle: currentData.title || 'My CV',
     });
 
+    const handleDownloadClick = () => {
+        // If it's a new CV, it hasn't been saved to DB yet
+        if (!id || id === 'new') {
+            showAlert("Please save your CV to the backend before downloading.", "Notice");
+            return;
+        }
+        
+        // If there are unsaved changes
+        if (isDirty) {
+            showAlert("You have unsaved changes. Please save your CV to the backend before downloading.", "Notice");
+            return;
+        }
+
+        handlePrint();
+    };
+
     if (loading) {
         return <div className="h-screen flex items-center justify-center"><Loader2 className="animate-spin text-blue-600" size={48} /></div>;
     }
 
-    // Calculate live score
-    const liveScore = calculateScore(currentData);
+    const currentScore = currentData.score || 0;
+
+    const handleClear = async () => {
+        if (await showConfirm("Are you sure you want to clear the entire form? This action cannot be undone.", "Clear Form")) {
+            reset(DEFAULT_CV);
+        }
+    };
 
     return (
         <div className="h-screen flex flex-col bg-gray-100 overflow-hidden">
+            <ScoreModal />
             {/* Header */}
             <header className="bg-white border-b px-6 py-4 flex justify-between items-center z-10">
                 <div className="flex items-center space-x-4">
@@ -158,12 +334,21 @@ export default function CVEditor() {
                         <span className="text-sm font-semibold text-gray-500 mr-2">CV Score:</span>
                         <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
                             <div
-                                className={`h-full ${liveScore > 70 ? 'bg-green-500' : liveScore > 40 ? 'bg-yellow-500' : 'bg-red-500'}`}
-                                style={{ width: `${liveScore}%` }}
+                                className={`h-full ${currentScore > 70 ? 'bg-green-500' : currentScore > 40 ? 'bg-yellow-500' : 'bg-red-500'}`}
+                                style={{ width: `${currentScore}%` }}
                             ></div>
                         </div>
-                        <span className="ml-2 text-sm font-bold text-gray-700">{liveScore}/100</span>
+                        <span className="ml-2 text-sm font-bold text-gray-700">{currentScore}/100</span>
                     </div>
+
+                    <button
+                        onClick={handleAIScore}
+                        disabled={scoringCV}
+                        className="flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 transition"
+                    >
+                        {scoringCV ? <Loader2 className="animate-spin mr-2" size={18} /> : <Cpu className="mr-2" size={18} />}
+                        AI Score
+                    </button>
 
                     <button
                         onClick={handleSubmit(onSubmit)}
@@ -174,32 +359,34 @@ export default function CVEditor() {
                         Save
                     </button>
                     <button
-                        onClick={() => handlePrint()}
+                        onClick={handleDownloadClick}
                         className="flex items-center px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition"
                     >
                         <Download className="mr-2" size={18} />
                         Download PDF
                     </button>
                 </div>
-            </header>
+            </header >
 
             {/* Main Editor */}
-            <div className="flex-grow flex overflow-hidden">
+            < div className="flex-grow flex overflow-hidden" >
                 {/* Left Panel - Editor */}
-                <div className="w-1/2 min-w-[500px] bg-white h-full relative z-0">
+                < div className="w-1/2 min-w-[500px] bg-white h-full relative z-0" >
                     <EditorPanel
                         control={control}
                         register={register}
                         setValue={setValue}
                         watch={watch}
+                        reset={reset}
+                        defaultValues={DEFAULT_CV}
                     />
-                </div>
+                </div >
 
                 {/* Right Panel - Live Preview */}
-                <div className="w-1/2 bg-gray-200 h-full overflow-auto p-8 flex justify-center items-start">
+                < div className="w-1/2 bg-gray-200 h-full overflow-auto p-8 flex justify-center items-start" >
                     <LivePreview ref={componentRef} data={currentData} />
-                </div>
-            </div>
-        </div>
+                </div >
+            </div >
+        </div >
     );
 }

@@ -11,8 +11,8 @@ const signupUser = async (req, res) => {
 
     // Admin validation
     if (role === 'admin') {
-      const ADMIN_SECRET = process.env.ADMIN_SECRET || 'admin123';
-      if (adminKey !== ADMIN_SECRET) {
+      const ADMIN_SECRET = process.env.ADMIN_SECRET;
+      if (!ADMIN_SECRET || adminKey !== ADMIN_SECRET) {
         return res.status(403).json({ error: "Invalid Admin Key" });
       }
     }

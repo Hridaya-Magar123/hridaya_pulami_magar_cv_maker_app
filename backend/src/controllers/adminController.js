@@ -23,11 +23,32 @@ exports.getAnalytics = async (req, res) => {
     }
 };
 
-// Get all users
+// Get users with pagination and search
 exports.getUsers = async (req, res) => {
     try {
-        const users = await User.find({}, "username email role createdAt");
-        res.json(users);
+        const page = Math.max(1, parseInt(req.query.page) || 1);
+        const limit = Math.max(1, Math.min(50, parseInt(req.query.limit) || 10));
+        const search = req.query.search || "";
+
+        const filter = search
+            ? {
+                $or: [
+                    { username: { $regex: search, $options: "i" } },
+                    { email: { $regex: search, $options: "i" } },
+                ],
+            }
+            : {};
+
+        const totalUsers = await User.countDocuments(filter);
+        const totalPages = Math.ceil(totalUsers / limit) || 1;
+        const safePage = Math.min(page, totalPages);
+
+        const users = await User.find(filter, "username email role createdAt")
+            .sort({ createdAt: -1 })
+            .skip((safePage - 1) * limit)
+            .limit(limit);
+
+        res.json({ users, totalPages, currentPage: safePage, totalUsers });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }

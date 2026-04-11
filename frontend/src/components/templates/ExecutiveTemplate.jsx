@@ -29,7 +29,12 @@ const ExecutiveTemplate = ({ data, themeColor }) => {
                     )}
 
                     {sections.filter(s => s.id !== 'skills' && s.isVisible).map(section => (
-                        <div key={section.id}>
+                        <div key={section.id} style={{
+                            marginTop: `${section.spacing?.marginTop || 0}px`,
+                            marginBottom: `${(section.spacing?.marginBottom || 0)}px`,
+                            paddingLeft: `${section.spacing?.paddingLeft || 0}px`,
+                            paddingRight: `${section.spacing?.paddingRight || 0}px`,
+                        }}>
                             <h3 className="text-lg font-bold uppercase border-b border-gray-300 mb-4 text-gray-800">{section.title}</h3>
                             <div className="space-y-5">
                                 {section.items.map(item => (
@@ -51,7 +56,12 @@ const ExecutiveTemplate = ({ data, themeColor }) => {
                 <div className="w-1/4 bg-gray-50 p-4 pt-0">
                     <div className="mt-4">
                         {sections.filter(s => s.id === 'skills' && s.isVisible).map(section => (
-                            <div key={section.id} className="mb-8">
+                            <div key={section.id} className="mb-8" style={{
+                                marginTop: `${section.spacing?.marginTop || 0}px`,
+                                marginBottom: `${(section.spacing?.marginBottom || 0) + 32}px`,
+                                paddingLeft: `${section.spacing?.paddingLeft || 0}px`,
+                                paddingRight: `${section.spacing?.paddingRight || 0}px`,
+                            }}>
                                 <h3 className="text-md font-bold uppercase border-b-2 border-gray-800 mb-3 pb-1">{section.title}</h3>
                                 <ul className="space-y-2 text-sm">
                                     {section.items.map(item => (

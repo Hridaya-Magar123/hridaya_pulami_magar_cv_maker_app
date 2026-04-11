@@ -27,7 +27,12 @@ const MinimalTemplate = ({ data, themeColor }) => {
 
                 {/* All Sections rendered linearly but cleanly */}
                 {sections.filter(s => s.isVisible).map(section => (
-                    <div key={section.id}>
+                    <div key={section.id} style={{
+                        marginTop: `${section.spacing?.marginTop || 0}px`,
+                        marginBottom: `${(section.spacing?.marginBottom || 0)}px`,
+                        paddingLeft: `${section.spacing?.paddingLeft || 0}px`,
+                        paddingRight: `${section.spacing?.paddingRight || 0}px`,
+                    }}>
                         <h3 className="text-sm font-bold uppercase tracking-widest text-gray-400 mb-6 text-center">{section.title}</h3>
 
                         {section.id === 'skills' ? (
