@@ -25,7 +25,8 @@ export default function SignUp() {
         payload.adminKey = adminKey;
       }
 
-      const res = await fetch("http://localhost:5000/api/users/signup", {
+      const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+      const res = await fetch(`${baseUrl}/users/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

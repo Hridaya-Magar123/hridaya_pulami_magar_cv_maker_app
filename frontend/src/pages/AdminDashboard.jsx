@@ -94,7 +94,8 @@ export default function AdminDashboard() {
     if (window.confirm("Are you sure? This will delete the user and their CVs.")) {
       try {
         const token = sessionStorage.getItem("token");
-        await fetch(`http://localhost:5000/api/admin/users/${id}`, {
+        const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+        await fetch(`${baseUrl}/admin/users/${id}`, {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` }
         });
