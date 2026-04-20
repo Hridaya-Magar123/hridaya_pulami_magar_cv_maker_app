@@ -21,7 +21,7 @@ const MinimalTemplate = ({ data, themeColor }) => {
             <div className="max-w-3xl mx-auto space-y-12">
                 {personalInfo.summary && (
                     <div className="text-center">
-                        <p className="text-gray-600 leading-loose italic">"{personalInfo.summary}"</p>
+                        <p className="text-gray-600 leading-loose italic whitespace-pre-line">"{personalInfo.summary}"</p>
                     </div>
                 )}
 
@@ -51,7 +51,8 @@ const MinimalTemplate = ({ data, themeColor }) => {
                                         <div className="col-span-3">
                                             <h4 className="font-bold text-gray-800 text-lg">{item.title}</h4>
                                             {item.subtitle && <p className="text-gray-600 mb-2">{item.subtitle}</p>}
-                                            <p className="text-gray-600 text-sm leading-relaxed">{item.description}</p>
+                                            {item.url && <a href={item.url} target="_blank" rel="noreferrer" className="text-blue-600 text-sm hover:underline block mb-1">{item.url}</a>}
+                                            <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-line">{item.description}</p>
                                         </div>
                                     </div>
                                 ))}

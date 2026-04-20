@@ -53,6 +53,7 @@ const ModernTemplate = ({ data, themeColor }) => {
                                     <div className="font-semibold">{item.title}</div>
                                     {item.subtitle && <div className="text-xs opacity-75">{item.subtitle}</div>}
                                     {item.date && <div className="text-xs opacity-75">{item.date}</div>}
+                                    {item.url && <a href={item.url} target="_blank" rel="noreferrer" className="text-blue-300 hover:text-blue-100 text-xs break-words hover:underline block mt-1">{item.url}</a>}
                                 </li>
                             ))}
                         </ul>

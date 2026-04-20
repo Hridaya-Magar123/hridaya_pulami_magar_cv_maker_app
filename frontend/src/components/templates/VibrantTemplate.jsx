@@ -23,7 +23,7 @@ const VibrantTemplate = ({ data, themeColor }) => {
                     {personalInfo.summary && (
                         <div>
                             <h3 className="text-xl font-bold uppercase mb-3 text-gray-400">Profile</h3>
-                            <p className="text-gray-700 leading-relaxed">{personalInfo.summary}</p>
+                            <p className="text-gray-700 leading-relaxed whitespace-pre-line">{personalInfo.summary}</p>
                         </div>
                     )}
 
@@ -43,7 +43,8 @@ const VibrantTemplate = ({ data, themeColor }) => {
                                             <span className="text-sm font-mono text-gray-500 bg-gray-100 px-2 py-1 rounded">{item.date}</span>
                                         </div>
                                         {item.subtitle && <div className="text-md font-semibold text-gray-600 italic mb-2">{item.subtitle}</div>}
-                                        <p className="text-gray-600 text-sm mt-1">{item.description}</p>
+                                        {item.url && <a href={item.url} target="_blank" rel="noreferrer" className="text-blue-600 text-sm hover:underline block mb-1">{item.url}</a>}
+                                        <p className="text-gray-600 text-sm mt-1 whitespace-pre-line">{item.description}</p>
                                     </div>
                                 ))}
                             </div>

@@ -24,7 +24,7 @@ const ExecutiveTemplate = ({ data, themeColor }) => {
                     {personalInfo.summary && (
                         <div>
                             <h3 className="text-lg font-bold uppercase border-b border-gray-300 mb-3 text-gray-800">Professional Profile</h3>
-                            <p className="text-gray-700 text-justify">{personalInfo.summary}</p>
+                            <p className="text-gray-700 text-justify whitespace-pre-line">{personalInfo.summary}</p>
                         </div>
                     )}
 
@@ -44,7 +44,8 @@ const ExecutiveTemplate = ({ data, themeColor }) => {
                                             <span>{item.date}</span>
                                         </div>
                                         {item.subtitle && <div className="italic text-gray-700 mb-1">{item.subtitle}</div>}
-                                        <p className="text-gray-700 text-sm text-justify">{item.description}</p>
+                                        {item.url && <a href={item.url} target="_blank" rel="noreferrer" className="text-blue-600 text-sm hover:underline block mb-1">{item.url}</a>}
+                                        <p className="text-gray-700 text-sm text-justify whitespace-pre-line">{item.description}</p>
                                     </div>
                                 ))}
                             </div>

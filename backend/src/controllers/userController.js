@@ -2,6 +2,9 @@ const User = require("../models/User");
 
 const signupUser = async (req, res) => {
   const { username, email, password, role, adminKey } = req.body;
+  if (!username || !email || !password) {
+    return res.status(400).json({ error: "Missing required fields" });
+  }
   try {
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -21,7 +24,7 @@ const signupUser = async (req, res) => {
     const savedUser = await newUser.save();
 
     console.log("User saved successfully:", savedUser);
-    res.json({ message: "User created successfully", user: savedUser });
+    res.status(201).json({ message: "User created successfully", user: savedUser });
   } catch (err) {
     console.error("Signup error:", err);
     res.status(500).json({ error: err.message });
@@ -30,6 +33,9 @@ const signupUser = async (req, res) => {
 
 const loginUser = async (req, res) => {
   const { email, password } = req.body;
+  if (!email || !password) {
+    return res.status(400).json({ error: "Missing required fields" });
+  }
   try {
     const user = await User.findOne({ email });
     if (!user) {
@@ -39,7 +45,7 @@ const loginUser = async (req, res) => {
 
     if (user.password !== password) {
       console.log("Login failed: invalid password for", email);
-      return res.status(400).json({ error: "Invalid password" });
+      return res.status(401).json({ error: "Invalid password" });
     }
 
     console.log("Login successful:", user.username);

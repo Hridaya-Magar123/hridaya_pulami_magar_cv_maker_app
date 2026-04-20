@@ -20,7 +20,7 @@ const ClassicTemplate = ({ data, themeColor }) => {
             {/* Summary */}
             {personalInfo.summary && (
                 <div className="mb-8 text-center max-w-2xl mx-auto">
-                    <p className="leading-relaxed">{personalInfo.summary}</p>
+                    <p className="leading-relaxed whitespace-pre-line">{personalInfo.summary}</p>
                 </div>
             )}
 
@@ -47,7 +47,8 @@ const ClassicTemplate = ({ data, themeColor }) => {
                                 <div className="col-span-9">
                                     <h4 className="font-bold text-lg">{item.title}</h4>
                                     {item.subtitle && <p className="text-gray-700 font-semibold mb-1">{item.subtitle}</p>}
-                                    <p className="text-gray-600 leading-relaxed">{item.description}</p>
+                                    {item.url && <a href={item.url} target="_blank" rel="noreferrer" className="text-blue-600 text-sm hover:underline block mb-1">{item.url}</a>}
+                                    <p className="text-gray-600 leading-relaxed whitespace-pre-line">{item.description}</p>
                                 </div>
                             </div>
                         ))}
